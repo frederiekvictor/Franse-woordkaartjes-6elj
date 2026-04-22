@@ -1,0 +1,940 @@
+import React, { useEffect, useMemo, useState } from "react";
+
+type Card = {
+  nl: string;
+  fr: string;
+  category: string;
+};
+
+type RawCard = {
+  nl: string;
+  fr: string;
+};
+
+const deckData: Record<string, RawCard[]> = {
+  Begroetingen: [
+    { nl: "hallo", fr: "bonjour" },
+    { nl: "dag", fr: "salut" },
+    { nl: "tot ziens", fr: "au revoir" },
+    { nl: "tot morgen", fr: "à demain" },
+    { nl: "ja", fr: "oui" },
+    { nl: "neen", fr: "non" },
+    { nl: "dank je", fr: "merci" },
+    { nl: "alsjeblieft", fr: "s'il te plaît" },
+    { nl: "sorry", fr: "pardon" },
+    { nl: "hoe gaat het?", fr: "ça va ?" },
+    { nl: "goed", fr: "bien" },
+    { nl: "heel goed", fr: "très bien" },
+  ],
+  Getallen: [
+    { nl: "nul", fr: "zéro" },
+    { nl: "één", fr: "un" },
+    { nl: "twee", fr: "deux" },
+    { nl: "drie", fr: "trois" },
+    { nl: "vier", fr: "quatre" },
+    { nl: "vijf", fr: "cinq" },
+    { nl: "zes", fr: "six" },
+    { nl: "zeven", fr: "sept" },
+    { nl: "acht", fr: "huit" },
+    { nl: "negen", fr: "neuf" },
+    { nl: "tien", fr: "dix" },
+    { nl: "twintig", fr: "vingt" },
+  ],
+  Kleuren: [
+    { nl: "rood", fr: "rouge" },
+    { nl: "blauw", fr: "bleu" },
+    { nl: "geel", fr: "jaune" },
+    { nl: "groen", fr: "vert" },
+    { nl: "zwart", fr: "noir" },
+    { nl: "wit", fr: "blanc" },
+    { nl: "oranje", fr: "orange" },
+    { nl: "roze", fr: "rose" },
+    { nl: "bruin", fr: "brun" },
+    { nl: "grijs", fr: "gris" },
+  ],
+  School: [
+    { nl: "de school", fr: "l'école" },
+    { nl: "de klas", fr: "la classe" },
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    h1, h2, p {
+      margin: 0;
+    }
+
+    h1 {
+      margin-top: 12px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: #475569;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    select,
+    input,
+    button {
+      font: inherit;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap input {
+      padding-left: 40px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .button-grid,
+    .nav-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .button-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .nav-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: 1024px) {
+      .nav-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .btn-primary {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .progress-box {
+      border-radius: 18px;
+      background: #f1f5f9;
+      padding: 16px;
+    }
+
+    .progress-row,
+    .top-row,
+    .mini-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-bar {
+      margin-top: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #0f172a;
+      transition: width 0.25s ease;
+    }
+
+    .mini-row {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 12px;
+    }
+
+    .tag.active {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: #e2e8f0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .small-label {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .flashcard-wrap {
+      perspective: 1200px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s ease;
+      cursor: pointer;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    @media (min-width: 768px) {
+      .flashcard {
+        height: 380px;
+      }
+    }
+
+    .flash-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+    }
+
+    .flash-front {
+      background: linear-gradient(135deg, #ffffff, #e2e8f0);
+      color: #0f172a;
+    }
+
+    .flash-back {
+      background: linear-gradient(135deg, #0f172a, #334155);
+      color: #ffffff;
+      transform: rotateY(180deg);
+    }
+
+    .face-inner {
+      width: 100%;
+      position: relative;
+    }
+
+    .face-badge {
+      display: inline-block;
+      margin-bottom: 20px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .flash-back .face-badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .word {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    @media (min-width: 768px) {
+      .word {
+        font-size: 54px;
+      }
+    }
+
+    .hint {
+      margin-top: 24px;
+      color: inherit;
+      opacity: 0.75;
+      font-size: 14px;
+    }
+
+    .speak-btn {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      padding: 0;
+    }
+
+    .empty-box {
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+    }
+
+    .info-box {
+      padding: 20px;
+    }
+
+    .info-flex {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .info-flex {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .support-note {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="container">
+      <div class="layout">
+        <aside class="panel">
+          <div class="section">
+            <div class="chip">📘 Franse woordenschat</div>
+            <h1>Draaikaartjes 6e leerjaar</h1>
+            <p class="subtitle">Oefen Franse woorden per thema. Draai een kaartje om, navigeer door de stapel en hou je vooruitgang bij.</p>
+          </div>
+
+          <div class="section">
+            <label for="categorySelect">Kies een thema</label>
+            <select id="categorySelect"></select>
+          </div>
+
+          <div class="section">
+            <label for="searchInput">Zoek een woord</label>
+            <div class="search-wrap">
+              <span class="search-icon">🔎</span>
+              <input id="searchInput" type="text" placeholder="bv. appel, école, kleuren..." />
+            </div>
+          </div>
+
+          <div class="section button-grid">
+            <button id="shuffleBtn" class="btn-secondary">🔀 Schudden</button>
+            <button id="resetBtn" class="btn-outline">↺ Reset</button>
+          </div>
+
+          <div class="section progress-box">
+            <div class="progress-row">
+              <span><strong>Voortgang</strong></span>
+              <span id="progressText">0% gekend</span>
+            </div>
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div class="mini-row">
+              <span id="visibleCount">0 kaartjes zichtbaar</span>
+              <span id="knownCount">0 gekend</span>
+            </div>
+          </div>
+
+          <div id="themeTags" class="tag-list"></div>
+        </aside>
+
+        <main class="right-column">
+          <div class="top-row">
+            <div>
+              <p class="small-label">Thema</p>
+              <h2 id="currentTheme">Geen resultaten</h2>
+            </div>
+            <div id="cardCounter" class="badge" style="display:none;"></div>
+          </div>
+
+          <div id="cardArea"></div>
+
+          <div class="nav-grid">
+            <button id="prevBtn" class="btn-outline">← Vorige</button>
+            <button id="flipBtn" class="btn-primary">Draaien</button>
+            <button id="speakBtn" class="btn-secondary">🔊 Spreek uit</button>
+            <button id="nextBtn" class="btn-outline">Volgende →</button>
+          </div>
+
+          <div class="info-box">
+            <div class="info-flex">
+              <div>
+                <p class="small-label">Huidig kaartje</p>
+                <div id="currentPair" style="font-size: 20px; font-weight: 700;">—</div>
+                <p id="supportNote" class="support-note">Deze browser ondersteunt geen spraakuitvoer.</p>
+              </div>
+              <button id="masterBtn" class="btn-primary">Markeer als gekend</button>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const deckData = {
+      "Begroetingen": [
+        { nl: "hallo", fr: "bonjour" },
+        { nl: "dag", fr: "salut" },
+        { nl: "tot ziens", fr: "au revoir" },
+        { nl: "tot morgen", fr: "à demain" },
+        { nl: "ja", fr: "oui" },
+        { nl: "neen", fr: "non" },
+        { nl: "dank je", fr: "merci" },
+        { nl: "alsjeblieft", fr: "s'il te plaît" },
+        { nl: "sorry", fr: "pardon" },
+        { nl: "hoe gaat het?", fr: "ça va ?" },
+        { nl: "goed", fr: "bien" },
+        { nl: "heel goed", fr: "très bien" }
+      ],
+      "Getallen": [
+        { nl: "nul", fr: "zéro" },
+        { nl: "één", fr: "un" },
+        { nl: "twee", fr: "deux" },
+        { nl: "drie", fr: "trois" },
+        { nl: "vier", fr: "quatre" },
+        { nl: "vijf", fr: "cinq" },
+        { nl: "zes", fr: "six" },
+        { nl: "zeven", fr: "sept" },
+        { nl: "acht", fr: "huit" },
+        { nl: "negen", fr: "neuf" },
+        { nl: "tien", fr: "dix" },
+        { nl: "twintig", fr: "vingt" }
+      ],
+      "Kleuren": [
+        { nl: "rood", fr: "rouge" },
+        { nl: "blauw", fr: "bleu" },
+        { nl: "geel", fr: "jaune" },
+        { nl: "groen", fr: "vert" },
+        { nl: "zwart", fr: "noir" },
+        { nl: "wit", fr: "blanc" },
+        { nl: "oranje", fr: "orange" },
+        { nl: "roze", fr: "rose" },
+        { nl: "bruin", fr: "brun" },
+        { nl: "grijs", fr: "gris" }
+      ],
+      "School": [
+        { nl: "de school", fr: "l'école" },
+        { nl: "de klas", fr: "la classe" },
+        { nl: "de leerling", fr: "l'élève" },
+        { nl: "de juf / meester", fr: "le professeur" },
+        { nl: "de boekentas", fr: "le cartable" },
+        { nl: "het boek", fr: "le livre" },
+        { nl: "de pen", fr: "le stylo" },
+        { nl: "het potlood", fr: "le crayon" },
+        { nl: "de schaar", fr: "les ciseaux" },
+        { nl: "de tafel", fr: "la table" },
+        { nl: "de stoel", fr: "la chaise" },
+        { nl: "de speelplaats", fr: "la cour de récréation" }
+      ],
+      "Familie": [
+        { nl: "de mama", fr: "la maman" },
+        { nl: "de papa", fr: "le papa" },
+        { nl: "de broer", fr: "le frère" },
+        { nl: "de zus", fr: "la sœur" },
+        { nl: "de oma", fr: "la grand-mère" },
+        { nl: "de opa", fr: "le grand-père" },
+        { nl: "de baby", fr: "le bébé" },
+        { nl: "de familie", fr: "la famille" }
+      ],
+      "Eten en drinken": [
+        { nl: "het brood", fr: "le pain" },
+        { nl: "de boter", fr: "le beurre" },
+        { nl: "de kaas", fr: "le fromage" },
+        { nl: "de appel", fr: "la pomme" },
+        { nl: "de peer", fr: "la poire" },
+        { nl: "de soep", fr: "la soupe" },
+        { nl: "de frieten", fr: "les frites" },
+        { nl: "het water", fr: "l'eau" },
+        { nl: "de melk", fr: "le lait" },
+        { nl: "het ontbijt", fr: "le petit-déjeuner" },
+        { nl: "het middageten", fr: "le déjeuner" },
+        { nl: "het avondeten", fr: "le dîner" }
+      ],
+      "Dieren": [
+        { nl: "de hond", fr: "le chien" },
+        { nl: "de kat", fr: "le chat" },
+        { nl: "de vogel", fr: "l'oiseau" },
+        { nl: "de vis", fr: "le poisson" },
+        { nl: "het paard", fr: "le cheval" },
+        { nl: "de koe", fr: "la vache" },
+        { nl: "het konijn", fr: "le lapin" },
+        { nl: "de muis", fr: "la souris" }
+      ],
+      "Lichaam": [
+        { nl: "het hoofd", fr: "la tête" },
+        { nl: "de hand", fr: "la main" },
+        { nl: "de voet", fr: "le pied" },
+        { nl: "de arm", fr: "le bras" },
+        { nl: "het been", fr: "la jambe" },
+        { nl: "de ogen", fr: "les yeux" },
+        { nl: "de neus", fr: "le nez" },
+        { nl: "de mond", fr: "la bouche" }
+      ],
+      "Dagen en maanden": [
+        { nl: "maandag", fr: "lundi" },
+        { nl: "dinsdag", fr: "mardi" },
+        { nl: "woensdag", fr: "mercredi" },
+        { nl: "donderdag", fr: "jeudi" },
+        { nl: "vrijdag", fr: "vendredi" },
+        { nl: "zaterdag", fr: "samedi" },
+        { nl: "zondag", fr: "dimanche" },
+        { nl: "januari", fr: "janvier" },
+        { nl: "april", fr: "avril" },
+        { nl: "juli", fr: "juillet" },
+        { nl: "december", fr: "décembre" }
+      ],
+      "Kleding": [
+        { nl: "de trui", fr: "le pull" },
+        { nl: "de broek", fr: "le pantalon" },
+        { nl: "de rok", fr: "la jupe" },
+        { nl: "de jas", fr: "la veste" },
+        { nl: "de schoenen", fr: "les chaussures" },
+        { nl: "de sokken", fr: "les chaussettes" },
+        { nl: "de muts", fr: "le bonnet" }
+      ],
+      "Huis": [
+        { nl: "het huis", fr: "la maison" },
+        { nl: "de deur", fr: "la porte" },
+        { nl: "het venster", fr: "la fenêtre" },
+        { nl: "de keuken", fr: "la cuisine" },
+        { nl: "de slaapkamer", fr: "la chambre" },
+        { nl: "de badkamer", fr: "la salle de bains" },
+        { nl: "de tuin", fr: "le jardin" }
+      ],
+      "Vervoer": [
+        { nl: "de fiets", fr: "le vélo" },
+        { nl: "de auto", fr: "la voiture" },
+        { nl: "de bus", fr: "le bus" },
+        { nl: "de trein", fr: "le train" },
+        { nl: "het vliegtuig", fr: "l'avion" },
+        { nl: "de straat", fr: "la rue" },
+        { nl: "de weg", fr: "la route" }
+      ]
+    };
+
+    const allCategories = Object.keys(deckData);
+
+    const state = {
+      category: 'Alles',
+      search: '',
+      index: 0,
+      flipped: false,
+      mastered: [],
+      shuffled: false,
+      speechSupported: 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined',
+      isSpeaking: false
+    };
+
+    const els = {
+      categorySelect: document.getElementById('categorySelect'),
+      searchInput: document.getElementById('searchInput'),
+      shuffleBtn: document.getElementById('shuffleBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      progressText: document.getElementById('progressText'),
+      progressFill: document.getElementById('progressFill'),
+      visibleCount: document.getElementById('visibleCount'),
+      knownCount: document.getElementById('knownCount'),
+      themeTags: document.getElementById('themeTags'),
+      currentTheme: document.getElementById('currentTheme'),
+      cardCounter: document.getElementById('cardCounter'),
+      cardArea: document.getElementById('cardArea'),
+      prevBtn: document.getElementById('prevBtn'),
+      flipBtn: document.getElementById('flipBtn'),
+      speakBtn: document.getElementById('speakBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      currentPair: document.getElementById('currentPair'),
+      supportNote: document.getElementById('supportNote'),
+      masterBtn: document.getElementById('masterBtn')
+    };
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getCards() {
+      const source = state.category === 'Alles'
+        ? allCategories.flatMap(cat => deckData[cat].map(item => ({ ...item, category: cat })))
+        : deckData[state.category].map(item => ({ ...item, category: state.category }));
+
+      const query = state.search.toLowerCase().trim();
+      const filtered = source.filter(item => {
+        if (!query) return true;
+        return item.nl.toLowerCase().includes(query) || item.fr.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+      });
+
+      return state.shuffled ? shuffleArray(filtered) : filtered;
+    }
+
+    function currentKey(card) {
+      return card ? `${card.category}-${card.nl}-${card.fr}` : null;
+    }
+
+    function stopSpeaking() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      state.isSpeaking = false;
+    }
+
+    function speakFrench(text) {
+      if (!state.speechSupported || !text) return;
+      const synth = window.speechSynthesis;
+
+      if (synth.speaking) {
+        synth.cancel();
+        state.isSpeaking = false;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = synth.getVoices();
+      const frenchVoice = voices.find(voice => voice.lang && voice.lang.toLowerCase().startsWith('fr'));
+
+      utterance.lang = frenchVoice ? frenchVoice.lang : 'fr-FR';
+      if (frenchVoice) utterance.voice = frenchVoice;
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.onstart = () => {
+        state.isSpeaking = true;
+        render();
+      };
+      utterance.onend = () => {
+        state.isSpeaking = false;
+        render();
+      };
+      utterance.onerror = () => {
+        state.isSpeaking = false;
+        render();
+      };
+
+      synth.speak(utterance);
+    }
+
+    function renderThemeOptions() {
+      els.categorySelect.innerHTML = '';
+
+      const allOption = document.createElement('option');
+      allOption.value = 'Alles';
+      allOption.textContent = 'Alles';
+      els.categorySelect.appendChild(allOption);
+
+      allCategories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        els.categorySelect.appendChild(option);
+      });
+
+      els.categorySelect.value = state.category;
+    }
+
+    function renderThemeTags() {
+      els.themeTags.innerHTML = '';
+      allCategories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `tag ${state.category === cat ? 'active' : ''}`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          stopSpeaking();
+          state.category = cat;
+          state.index = 0;
+          state.flipped = false;
+          render();
+        });
+        els.themeTags.appendChild(btn);
+      });
+    }
+
+    function renderCard(cards, card, safeIndex) {
+      els.cardArea.innerHTML = '';
+
+      if (!card) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-box';
+        empty.innerHTML = '<div><div style="font-size:24px;font-weight:700;">Geen kaartjes gevonden</div><p style="margin-top:8px;color:#475569;">Probeer een ander thema of wis je zoekopdracht.</p></div>';
+        els.cardArea.appendChild(empty);
+        return;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'flashcard-wrap';
+      wrap.innerHTML = `
+        <div class="flashcard ${state.flipped ? 'flipped' : ''}" id="flashcard">
+          <div class="flash-face flash-front">
+            <div class="face-inner">
+              <div class="face-badge">Nederlands</div>
+              <div class="word">${card.nl}</div>
+              <p class="hint">Klik om de Franse vertaling te zien</p>
+            </div>
+          </div>
+          <div class="flash-face flash-back">
+            <div class="face-inner">
+              ${state.speechSupported ? `<button class="speak-btn" id="cardSpeakBtn" aria-label="${state.isSpeaking ? 'Stop uitspraak' : 'Spreek Frans woord uit'}">${state.isSpeaking ? '■' : '🔊'}</button>` : ''}
+              <div class="face-badge">Français</div>
+              <div class="word">${card.fr}</div>
+              <p class="hint">${state.speechSupported ? 'Gebruik het luidsprekerknopje voor uitspraak' : 'Uitspraak is niet beschikbaar in deze browser'}</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      els.cardArea.appendChild(wrap);
+
+      const flashcard = document.getElementById('flashcard');
+      flashcard.addEventListener('click', () => {
+        stopSpeaking();
+        state.flipped = !state.flipped;
+        render();
+      });
+
+      const cardSpeakBtn = document.getElementById('cardSpeakBtn');
+      if (cardSpeakBtn) {
+        cardSpeakBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.isSpeaking) {
+            stopSpeaking();
+            render();
+          } else {
+            speakFrench(card.fr);
+          }
+        });
+      }
+    }
+
+    function render() {
+      const cards = getCards();
+      const safeIndex = Math.min(state.index, Math.max(cards.length - 1, 0));
+      state.index = safeIndex;
+      const card = cards[safeIndex] || null;
+      const key = currentKey(card);
+      const visibleKnown = cards.filter(c => state.mastered.includes(currentKey(c))).length;
+      const progress = cards.length ? Math.round((visibleKnown / cards.length) * 100) : 0;
+      const isKnown = key ? state.mastered.includes(key) : false;
+
+      els.categorySelect.value = state.category;
+      els.searchInput.value = state.search;
+      els.shuffleBtn.textContent = state.shuffled ? '↹ Vaste volgorde' : '🔀 Schudden';
+      els.progressText.textContent = `${progress}% gekend`;
+      els.progressFill.style.width = `${progress}%`;
+      els.visibleCount.textContent = `${cards.length} kaartjes zichtbaar`;
+      els.knownCount.textContent = `${visibleKnown} gekend`;
+      els.currentTheme.textContent = card ? card.category : 'Geen resultaten';
+      els.cardCounter.style.display = card ? 'inline-flex' : 'none';
+      els.cardCounter.textContent = card ? `Kaart ${safeIndex + 1} van ${cards.length}` : '';
+      els.currentPair.textContent = card ? `${card.nl} → ${card.fr}` : '—';
+      els.supportNote.textContent = state.speechSupported ? 'Uitspraak werkt via de browser.' : 'Deze browser ondersteunt geen spraakuitvoer.';
+      els.masterBtn.textContent = isKnown ? 'Niet meer als gekend' : 'Markeer als gekend';
+      els.masterBtn.className = isKnown ? 'btn-secondary' : 'btn-primary';
+      els.masterBtn.disabled = !card;
+      els.prevBtn.disabled = !card;
+      els.flipBtn.disabled = !card;
+      els.nextBtn.disabled = !card;
+      els.speakBtn.disabled = !card || !state.speechSupported;
+      els.speakBtn.textContent = state.isSpeaking ? '■ Stop uitspraak' : '🔊 Spreek uit';
+
+      renderThemeTags();
+      renderCard(cards, card, safeIndex);
+    }
+
+    els.categorySelect.addEventListener('change', (e) => {
+      stopSpeaking();
+      state.category = e.target.value;
+      state.index = 0;
+      state.flipped = false;
+      render();
+    });
+
+    els.searchInput.addEventListener('input', (e) => {
+      stopSpeaking();
+      state.search = e.target.value;
+      state.index = 0;
+      state.flipped = false;
+      render();
+    });
+
+    els.shuffleBtn.addEventListener('click', () => {
+      stopSpeaking();
+      state.shuffled = !state.shuffled;
+      state.index = 0;
+      state.flipped = false;
+      render();
+    });
+
+    els.resetBtn.addEventListener('click', () => {
+      stopSpeaking();
+      state.category = 'Alles';
+      state.search = '';
+      state.index = 0;
+      state.flipped = false;
+      state.mastered = [];
+      state.shuffled = false;
+      render();
+    });
+
+    els.prevBtn.addEventListener('click', () => {
+      const cards = getCards();
+      stopSpeaking();
+      state.flipped = false;
+      state.index = cards.length ? (state.index - 1 + cards.length) % cards.length : 0;
+      render();
+    });
+
+    els.nextBtn.addEventListener('click', () => {
+      const cards = getCards();
+      stopSpeaking();
+      state.flipped = false;
+      state.index = cards.length ? (state.index + 1) % cards.length : 0;
+      render();
+    });
+
+    els.flipBtn.addEventListener('click', () => {
+      stopSpeaking();
+      state.flipped = !state.flipped;
+      render();
+    });
+
+    els.speakBtn.addEventListener('click', () => {
+      const cards = getCards();
+      const card = cards[state.index];
+      if (!card) return;
+      if (state.isSpeaking) {
+        stopSpeaking();
+        render();
+      } else {
+        speakFrench(card.fr);
+      }
+    });
+
+    els.masterBtn.addEventListener('click', () => {
+      const cards = getCards();
+      const card = cards[state.index];
+      const key = currentKey(card);
+      if (!key) return;
+
+      if (state.mastered.includes(key)) {
+        state.mastered = state.mastered.filter(item => item !== key);
+      } else {
+        state.mastered = [...state.mastered, key];
+      }
+      render();
+    });
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => render();
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    renderThemeOptions();
+    render();
+  </script>
+</body>
+</html>
